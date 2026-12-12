@@ -1,6 +1,6 @@
 {
-  "name": "Fitness & Life Tracker",
-  "short_name": "Fitness & Life",
+  "name": "Fitnesstracker Vitaleo",
+  "short_name": "Vitaleo",
   "description": "Ernährung, Training, Noten, To-dos und Alltag – lokal im Browser gespeichert.",
   "lang": "de",
   "start_url": "./",
