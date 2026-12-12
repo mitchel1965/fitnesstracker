@@ -1,7 +1,7 @@
 /* Fitness & Life Tracker – Service Worker v3.7
    Online: immer zuerst die aktuelle Version vom Server (Network-first).
    Offline: gespeicherte Version aus dem Cache – alle Tabs funktionieren. */
-var CACHE="flt-v3.7";
+var CACHE="flt-v3.8";
 var CORE=["./","./index.html","./css/style.css","./js/data.js","./js/app.js","./manifest.webmanifest","./icons/favicon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png"];
 self.addEventListener("install",function(e){
   self.skipWaiting();
