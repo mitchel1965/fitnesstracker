@@ -1,4 +1,12 @@
-/* Fitness & Life Tracker – Styles */
+/* VitaLeo – Styles */
+/* v3.9: keine blaue Tipp-Markierung mehr (Android/Chrome); Rückmeldung stattdessen per leichtem Abdunkeln */
+*,*::before,*::after{-webkit-tap-highlight-color:rgba(0,0,0,0)}
+button,a,summary,select,label,[data-a],[data-c],[data-x],[data-w],[data-v]{touch-action:manipulation}
+button:not(:disabled):active,.row:active{opacity:.82}
+button,summary,.chip,.row,[data-a]{-webkit-touch-callout:none}
+button:focus,summary:focus,a:focus,[data-a]:focus{outline:none}
+#vid{max-height:46vh;object-fit:cover;background:#000}
+
 :root{--bg:#0E0E10;--card:#1C1C1F;--ink:#F5F5F7;--mu:#9A9AA3;--line:#2E2E33;--accent:#F26B3A;--on:#fff;--soft:rgba(242,107,58,.16);--ok:#4CAF50;--bad:#F44336;--o:#F26B3A;--kh:#FFC107;--pr:#2196F3;--fa:#4CAF50;--fi:#8A8A8A;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
