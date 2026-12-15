@@ -92,21 +92,12 @@
   <p class="mu" id="f_per100_lbl" style="margin:12px 0 4px;font-weight:700;letter-spacing:.04em;font-size:12px;text-transform:uppercase">Nährwerte pro 100 g</p>
   <div class="g"><div><label for="f_kcal">kcal *</label><input id="f_kcal" type="number" inputmode="decimal"></div><div><label for="f_p">Protein g</label><input id="f_p" type="number" inputmode="decimal"></div><div><label for="f_c">Kohlenhydrate g</label><input id="f_c" type="number" inputmode="decimal"></div><div><label for="f_f">Fett g</label><input id="f_f" type="number" inputmode="decimal"></div><div><label for="f_fi">Ballaststoffe g</label><input id="f_fi" type="number" inputmode="decimal"></div><div><label for="f_su">Zucker g</label><input id="f_su" type="number" inputmode="decimal"></div><div><label for="f_sa">Salz g</label><input id="f_sa" type="number" inputmode="decimal"></div></div>
   <details style="margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px">
-    <summary style="margin:0;font-size:13px;color:var(--accent)">🧬 Mikronährstoffe &amp; Vitamine (pro 100 g/ml · optional / KI)</summary>
+    <summary style="margin:0;font-size:13px;color:var(--accent)">🧬 Genauere Nährwerte (pro 100 g/ml · optional / KI)</summary>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0">
       <small class="mu">Fehlende Werte werden beim Eintragen automatisch per KI ergänzt.</small>
       <button class="sec" id="aiMicroBtn" type="button" style="min-height:34px;padding:0 10px;font-size:12px;flex-shrink:0">✨ Jetzt ergänzen</button>
     </div>
-    <div class="g">
-      <div><label for="f_vitc">Vitamin C (mg)</label><input id="f_vitc" type="number" step="0.1" inputmode="decimal"></div>
-      <div><label for="f_vitd">Vitamin D (µg)</label><input id="f_vitd" type="number" step="0.1" inputmode="decimal"></div>
-      <div><label for="f_vitb12">Vitamin B12 (µg)</label><input id="f_vitb12" type="number" step="0.1" inputmode="decimal"></div>
-      <div><label for="f_fe">Eisen (mg)</label><input id="f_fe" type="number" step="0.1" inputmode="decimal"></div>
-      <div><label for="f_mg">Magnesium (mg)</label><input id="f_mg" type="number" step="0.1" inputmode="decimal"></div>
-      <div><label for="f_ca">Kalzium (mg)</label><input id="f_ca" type="number" step="0.1" inputmode="decimal"></div>
-      <div><label for="f_zn">Zink (mg)</label><input id="f_zn" type="number" step="0.1" inputmode="decimal"></div>
-      <div><label for="f_k">Kalium (mg)</label><input id="f_k" type="number" step="0.1" inputmode="decimal"></div>
-    </div>
+    <div class="g" id="f_micro"></div>
   </details>
   <p id="calc" class="mu" role="status" style="margin:8px 0 0"></p>
   <div class="g" style="margin-top:8px">
