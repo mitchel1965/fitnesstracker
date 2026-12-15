@@ -224,3 +224,45 @@ body.is-off main{padding-top:52px}
 .chips button,.chip{min-height:40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media (prefers-contrast:more){:root{--mu:#C4C4CC;--line:#55555C}}
+
+/* v3.10 */
+.tdlists button.addl{border-style:dashed;color:var(--o);width:auto;height:auto;line-height:1.2;font-size:13px;border-radius:999px;background:var(--bg)}
+.ic .cnt{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--o);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
+.mh .mtog{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;color:inherit;min-width:0;min-height:46px}
+.mh .mtog>div{flex:1;min-width:0}
+.mh .msum{font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh .chev{width:24px;height:24px;display:grid;place-items:center;flex-shrink:0}
+.mh .chev svg{width:18px;height:18px;fill:none;stroke:var(--mu);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.mh .chev.up svg{transform:rotate(180deg)}
+.mlist{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.mit{display:flex;align-items:center;gap:2px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mit:last-child{border-bottom:0}
+.mit .mn{flex:1;min-width:0;font-size:14px}
+.mit .mn small{display:block;color:var(--mu);font-size:11.5px;margin-top:1px}
+.mit button{width:36px;height:36px;border:0;background:none;color:var(--mu);font-size:20px;display:grid;place-items:center;flex-shrink:0}
+.mit .mpen svg{width:17px;height:17px;fill:none;stroke:var(--o);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+button.notan-row{width:100%;text-align:left;color:inherit;font:inherit}
+.gback{display:flex;align-items:center;gap:2px;background:none;border:0;color:var(--o);font-size:15px;font-weight:600;min-height:44px;padding:0;width:70px}
+.gback svg{width:20px;height:20px;fill:none;stroke:var(--o);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gtype{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px}
+.gtype button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--mu);font-size:13px;font-weight:600}
+.gtype button.on{background:rgba(242,107,58,.18);color:#FFB394}
+.gman{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 16px;margin-top:12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;text-align:left}
+.gman svg{width:20px;height:20px;fill:none;stroke:var(--o);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gman span{flex:1}.gman i{font-style:normal;min-width:24px;height:24px;border-radius:12px;background:var(--bg);color:var(--mu);display:grid;place-items:center;font-size:12px;padding:0 7px}
+
+.ngt{margin:12px 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--o)}
+.ngl{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.nrow{min-width:0}.nrow.z{opacity:.5}
+.nrow .nt{display:flex;flex-direction:column;gap:1px;margin-bottom:3px}
+.nrow .nl{font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrow .nl em{font-style:normal;font-size:10px;opacity:.8}
+.nrow .nv{font-size:12.5px;font-weight:600}
+.nrow .mb{height:5px}
+.scard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.scomp{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:6px;margin-bottom:8px}
+.scomp>button{width:34px;height:44px;border:0;background:none;font-size:20px;color:var(--mu)}
+.scomp .scamt{grid-column:1;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px}
+.scaddb{width:100%;min-height:40px;font-size:13px}
+.scpre{display:flex;flex-wrap:wrap;gap:6px}.scpre button{min-height:36px;font-size:12.5px;padding:0 12px}
