@@ -488,7 +488,7 @@ function vT(){
   var mo=(S.ui.mo=S.ui.mo||{}),isOpen=!!(mo[m[0]]&&it.length);
   var mt=it.reduce(function(a,e){a.p+=+e.p||0;a.c+=+e.c||0;a.f+=+e.f||0;return a},{p:0,c:0,f:0});
   var subL=it.length?'<small class="msum">'+fmt(sm)+' kcal · P '+fmt(mt.p)+' · KH '+fmt(mt.c)+' · F '+fmt(mt.f)+'</small>':'<small class="msum">Noch nichts eingetragen</small>';
-  h+='<section class="mcard"><div class="mh"><button type="button" class="mtog" data-a="mtog" data-v="'+m[0]+'" aria-expanded="'+isOpen+'" aria-label="'+m[1]+(it.length?(isOpen?' einklappen':' aufklappen'):'')+'"><span class="ico">'+IC[m[0]]+'</span><div><b style="font-size:18px">'+m[1]+'</b>'+subL+'</div>'+(it.length?'<span class="chev'+(isOpen?' up':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>':'')+'</button>'+(prevMealItems.length?'<button class="sec" data-a="cpmeal" data-v="'+m[0]+'" style="min-height:34px;padding:0 10px;font-size:12px" title="'+prevMealItems.length+' Einträge aus Vortag übernehmen">↺ Gestern</button>':'')+'<button class="add" data-a="open" data-v="'+m[0]+'" aria-label="Zu '+m[1]+' hinzufügen">+</button></div>';
+  h+='<section class="mcard"><div class="mh"><button type="button" class="mtog" data-a="mtog" data-v="'+m[0]+'" aria-expanded="'+isOpen+'" aria-label="'+m[1]+(it.length?(isOpen?' einklappen':' aufklappen'):'')+'"><span class="ico">'+IC[m[0]]+'</span><div><b style="font-size:18px">'+m[1]+'</b>'+subL+'</div>'+(it.length?'<span class="chev'+(isOpen?' up':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>':'')+'</button>'+(prevMealItems.length?'<button class="sec" data-a="cpmeal" data-v="'+m[0]+'" style="min-height:34px;padding:0 10px;font-size:12px" title="Mahlzeit von anderem Datum übernehmen" aria-label="Mahlzeit von anderem Datum übernehmen">↺</button>':'')+'<button class="add" data-a="open" data-v="'+m[0]+'" aria-label="Zu '+m[1]+' hinzufügen">+</button></div>';
   if(isOpen)h+='<div class="mlist">'+it.map(function(e){var hasVit=MICRO_KEYS.some(function(k){return (+e[k]||0)>0});return'<div class="mit"><span class="mn">'+esc(e.n)+(e.aiMicros?' <span class="vit-badge" title="Vitamine & Mikros per KI ergänzt">🧬 KI</span>':(hasVit?' <span class="vit-badge" title="Vitamine & Mikros erfasst">🧬</span>':''))+'<small>'+fmt(e.a)+' '+(e.u||"g")+' · '+fmt(e.kcal)+' kcal · P '+fmt(e.p)+' · KH '+fmt(e.c)+' · F '+fmt(e.f)+'</small></span><button type="button" class="mpen" data-a="edititem" data-v="'+e.id+'" aria-label="'+esc(e.n)+' bearbeiten">'+PEN+'</button><button type="button" class="mx" data-a="del" data-v="'+e.id+'" aria-label="'+esc(e.n)+' löschen">×</button></div>'}).join("")+'</div>';
   h+='</section>'});
   return h+'<div class="sb"><button data-a="open">Essen suchen …</button><button class="ic" data-a="scan" aria-label="Barcode scannen"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M12 8v8M16 8v8"/></svg></button></div>';
@@ -1441,12 +1441,21 @@ function keySmp(){
   return{m:file.type||"image/jpeg",d:await readB64(file)}
  }
  async function post(url,headers,body){
-  var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},AI_TIMEOUT);
-  try{return await fetch(url,{method:"POST",headers:headers,body:body,signal:ac.signal})}
-  catch(e){
-   if(e&&e.name==="AbortError")throw aiErr("Zeitüberschreitung nach "+Math.round(AI_TIMEOUT/1000)+" s – Verbindung oder KI-Server zu langsam. Bitte nochmal versuchen.");
-   throw aiErr("Keine Verbindung zur KI – bitte Internet prüfen.")
-  }finally{clearTimeout(tm)}
+  var delays=[0,1200,2800],last;
+  for(var attempt=0;attempt<delays.length;attempt++){
+   if(delays[attempt])await new Promise(function(resolve){setTimeout(resolve,delays[attempt])});
+   var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},AI_TIMEOUT);
+   try{
+    var response=await fetch(url,{method:"POST",headers:headers,body:body,signal:ac.signal});
+    if(response.ok||![429,500,502,503,504].includes(response.status))return response;
+    last=response;
+    if(attempt===delays.length-1)return response;
+   }catch(e){
+    if(e&&e.name==="AbortError")throw aiErr("Zeitüberschreitung nach "+Math.round(AI_TIMEOUT/1000)+" s – Verbindung oder KI-Server zu langsam. Bitte nochmal versuchen.");
+    throw aiErr("Keine Verbindung zur KI – bitte Internet prüfen.")
+   }finally{clearTimeout(tm)}
+  }
+  return last;
  }
  async function httpErr(r,pv,mdl){
   var txt="";try{txt=await r.text()}catch(e){}
@@ -1579,7 +1588,7 @@ else if(a==="adel"){wr(cur).acts=(day(cur).acts||[]).filter(function(x){return S
 else if(a==="wc"){var xw=parseFloat($("wc").value);if(!(xw>0)){$("wc").focus();return}var dw=wr(cur);dw.water=Math.max(0,dw.water+xw*+v);save()}
 else if(a==="gon"){if(S.cfg.tabs.n){view="n";window._gSub=null;window._gMan=false}else showToast("Noten sind in den Einstellungen deaktiviert.",true)}else if(a==="goz"){view="z";zOpen=true}
 else if(a==="gol"){if(S.cfg.tabs.l)view="l";else showToast("Life & Einkaufsliste sind in den Einstellungen deaktiviert.",true)}
-else if(a==="cpmeal"){var prevIts=day(shift(cur,-1)).items.filter(function(e){return e.m===v});if(prevIts.length){prevIts.forEach(function(e){var cp=Object.assign({},e,{id:Date.now()+Math.random()});delete cp.wml;wr(cur).items.push(cp)});save();showToast(prevIts.length+" Einträge von gestern übernommen.");}}
+else if(a==="cpmeal"){openCopyMealDialog(v);return}
 else if(a==="mtog"){var mo2=(S.ui.mo=S.ui.mo||{});mo2[v]=!mo2[v];save()}
 else if(a==="edititem"){openEditItem(v);return}
 else if(a==="editact"){openEditAct(v);return}
@@ -1757,7 +1766,8 @@ function hasMissingMicros(obj){
 async function estimateMicrosForFood(name,macros){
   if(!smp||!name)return null;
   try{
-    var prompt='Schätze realistische Vitamine, Mineralstoffe und Fettsäuren PRO 100 g (bzw. 100 ml) für das Lebensmittel/Gericht: "'+name+'"'+(macros?" (Makros pro 100g: "+Math.round(macros.kcal||0)+" kcal, P "+(macros.p||0)+"g, KH "+(macros.c||0)+"g, F "+(macros.f||0)+"g)":"")+'. Antworte NUR mit JSON (Zahlen >= 0, 0 wenn praktisch nicht enthalten) mit genau diesen Schlüsseln und Einheiten: '+NUT.map(function(x){return x[0]+" in "+x[2]}).join(", ")+'.';
+    var ing=String(macros&&macros.ingredients||"").trim();
+    var prompt='Schätze realistische Vitamine, Mineralstoffe und Fettsäuren PRO 100 g (bzw. 100 ml) für das Lebensmittel/Gericht: "'+name+'"'+(ing?' Zutaten laut Produktdatenbank: '+ing+'. Berücksichtige diese Zutaten einzeln und leite daraus plausible Mikronährwerte ab.':' Bei zusammengesetzten Gerichten berücksichtige typische erkennbare Zutaten, sofern sie im Produktnamen genannt sind.')+(macros?" (Makros pro 100g: "+Math.round(macros.kcal||0)+" kcal, P "+(macros.p||0)+"g, KH "+(macros.c||0)+"g, F "+(macros.f||0)+"g)":"")+'. Antworte NUR mit JSON (Zahlen >= 0, 0 wenn praktisch nicht enthalten) mit genau diesen Schlüsseln und Einheiten: '+NUT.map(function(x){return x[0]+" in "+x[2]}).join(", ")+'.';
     var r=await smp.json(prompt);
     if(!r||typeof r!=="object")return null;
     var out={};
@@ -1769,7 +1779,7 @@ async function enrichDayItemMicros(dayKey,itemId,pkKey){
   var dObj=day(dayKey);
   var it=(dObj.items||[]).filter(function(x){return String(x.id)===String(itemId)})[0];
   if(!it||!smp)return;
-  var est=await estimateMicrosForFood(it.n,{kcal:it.kcal*(100/(it.a||100)),p:it.p*(100/(it.a||100)),c:it.c*(100/(it.a||100)),f:it.f*(100/(it.a||100))});
+  var est=await estimateMicrosForFood(it.n,{kcal:it.kcal*(100/(it.a||100)),p:it.p*(100/(it.a||100)),c:it.c*(100/(it.a||100)),f:it.f*(100/(it.a||100)),ingredients:it.ingredients||""});
   if(!est)return;
   var a=it.a||100,changed=false;
   MICRO_KEYS.forEach(function(k){
@@ -1789,6 +1799,24 @@ async function enrichDayItemMicros(dayKey,itemId,pkKey){
     showToast("🧬 Vitamine & Mikros per KI ergänzt: "+it.n);
     if(view==="t")render();
   }
+}
+function openCopyMealDialog(defaultMeal){
+ var old=document.getElementById("copyMealDialog");if(old)old.remove();
+ var dlg=document.createElement("dialog");dlg.id="copyMealDialog";
+ dlg.innerHTML='<form method="dialog" class="card" style="min-width:min(310px,82vw);padding:20px;border:0"><div class="top" style="margin:0 0 14px"><b style="font-size:17px">Mahlzeit übernehmen</b><button class="ic" value="cancel" aria-label="Schließen">×</button></div><label class="mu" for="copyMealDate">Datum</label><input id="copyMealDate" type="date" required max="'+today+'" value="'+shift(cur,-1)+'" style="width:100%;margin:6px 0 14px"><label class="mu" for="copyMealType">Mahlzeit</label><select id="copyMealType" style="width:100%;margin:6px 0 18px">'+MN.map(function(m){return'<option value="'+m[0]+'"'+(m[0]===defaultMeal?' selected':'')+'>'+m[1]+'</option>'}).join("")+'</select><div style="display:flex;gap:8px;justify-content:flex-end"><button class="sec" value="cancel">Abbrechen</button><button class="pri" id="copyMealConfirm" value="default">Übernehmen</button></div></form>';
+ document.body.appendChild(dlg);
+ dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
+ dlg.querySelector("form").addEventListener("submit",function(e){
+  if(e.submitter&&e.submitter.id==="copyMealConfirm"){
+   e.preventDefault();var date=dlg.querySelector("#copyMealDate").value,meal=dlg.querySelector("#copyMealType").value;
+   if(!date||date>=cur){showToast("Bitte ein früheres Datum auswählen.",true);return}
+   var items=day(date).items.filter(function(x){return x.m===meal});
+   if(!items.length){showToast("Für dieses Datum wurde keine passende Mahlzeit gefunden.",true);return}
+   items.forEach(function(x){var cp=Object.assign({},x,{id:Date.now()+Math.random()});delete cp.wml;wr(cur).items.push(cp)});
+   save();dlg.close();showToast(items.length+" Einträge übernommen.");render();
+  }
+ });
+ dlg.showModal();
 }
 function msg(t){$("msg").textContent=t;$("msg2").textContent=t}
 var sheetSeg="prod";
@@ -1939,7 +1967,11 @@ function renderProducts(){
   }
   $("presults").innerHTML=h;
 }
-$("psearch").addEventListener("input",renderSeg);
+var offSearchTimer=null;
+$("psearch").addEventListener("input",function(){
+ renderSeg();clearTimeout(offSearchTimer);
+ var q=sheetQ();if(q.length>=2&&!isOff())offSearchTimer=setTimeout(function(){if(sheetQ()===q&&(!window._offRes||window._offRes.q!==q))offSearch(q)},550);
+});
 $("psearch").addEventListener("keydown",function(e){if(e.key==="Enter"){var f=$("presults").querySelector("[data-pk]");if(f)f.click()}});
 $("sheet").addEventListener("click",function(e){var g=e.target.closest("[data-goseg]");if(g){sheetSeg=g.dataset.goseg;renderSeg()}});
 $("presults").addEventListener("click",function(e){
@@ -2036,6 +2068,7 @@ async function lookup(c){
       var ugFromOff=function(val){var v=parseFloat(val)||0;return v>0?(v<0.01?Math.round(v*1000000*10)/10:Math.round(v*10)/10):0};
       var prod={
         n:pr.product_name_de||pr.product_name||"",
+        ingredients:pr.ingredients_text_de||pr.ingredients_text||"",
         kcal:Math.round(nu["energy-kcal_100g"]||(nu.energy_100g?nu.energy_100g/4.184:0)),
         p:Math.round((nu.proteins_100g||0)*10)/10,
         c:Math.round((nu.carbohydrates_100g||0)*10)/10,
